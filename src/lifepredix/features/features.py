@@ -41,6 +41,7 @@ def get_features_sql(table_or_view: str) -> str:
         serial_number,
         model,
         capacity_bytes,
+        failure,
         datacenter,
         ROUND(COALESCE(smart_9_raw / 24.0, 0), 1) AS age_days,
         

@@ -88,3 +88,4 @@ def test_parquet_conversion_and_duckdb_query(tmp_path: Path):
     assert res["drive_count"] == 2
     assert res["total_failures"] == 1
     assert res["max_uncorrectable"] == 4.0
+
