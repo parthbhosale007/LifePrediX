@@ -66,3 +66,4 @@ def train_logistic_regression(
     ])
     pipe.fit(X_train, y_train)
     return pipe
+

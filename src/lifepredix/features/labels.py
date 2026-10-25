@@ -85,3 +85,4 @@ def label_dataframe(df: pd.DataFrame, global_end_date: Optional[str] = None) -> 
     con.register("df_input", df)
     sql = get_label_sql("df_input", global_end_date=global_end_date)
     return con.execute(sql).fetchdf()
+

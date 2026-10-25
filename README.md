@@ -123,3 +123,4 @@ The FastAPI service exposes an interactive OpenAPI spec at `http://localhost:800
 1. **Enterprise Fleet Bias:** Telemetry is sourced from Backblaze enterprise cloud storage pods. Vibration characteristics, cooling profiles, and duty cycles differ significantly from consumer desktop hard drives.
 2. **SMART-less Sudden Failures:** Certain catastrophic hardware failures (e.g., sudden spindle motor seizure, printed circuit board power surge) occur instantaneously without prior SMART attribute warning, imposing an empirical recall ceiling.
 3. **Vendor SMART Inconsistency:** Drive vendors report SMART attributes differently (e.g., raw uncorrectable errors vs normalized scales). Missing attributes are treated as informative `NULL`s, but models may exhibit performance variation across distinct vendor families.
+

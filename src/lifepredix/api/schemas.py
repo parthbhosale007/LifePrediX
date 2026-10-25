@@ -146,3 +146,4 @@ class DriftResponseSchema(BaseModel):
     max_psi_feature: str
     drift_status: str
     features: List[DriftFeatureSchema]
+

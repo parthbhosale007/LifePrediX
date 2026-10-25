@@ -135,3 +135,4 @@ def test_api_drift_endpoint(client):
     assert "drift_status" in data
     assert "features" in data
     assert len(data["features"]) >= 3
+

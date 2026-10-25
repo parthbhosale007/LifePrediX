@@ -107,3 +107,4 @@ class ModelExplainer:
         top = attrs[0]["feature"]
         signal = SIGNAL_TEMPLATES.get(top, "Nominal operational telemetry")
         return attrs, signal
+

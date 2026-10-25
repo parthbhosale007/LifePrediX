@@ -234,3 +234,4 @@ def test_no_feature_leakage(tiny_hand_made_telemetry):
     day14 = soon[soon["date"] == pd.Timestamp("2026-01-14")].iloc[0]
     assert day14["smart_187_raw"] == 0.0
     assert day14["smart_187_raw_delta_7d"] == 0.0
+
