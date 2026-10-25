@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #EEF1F0;
+    color: #17232B;
+    overscroll-behavior: none;
+  }
+}
+
+.font-headline {
+  font-family: 'Newsreader', Georgia, serif;
+}
+
+.font-body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
