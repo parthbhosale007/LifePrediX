@@ -69,6 +69,7 @@ def analyze_fleet_drift(
     period_b_filter: str = "year = 2026 AND month IN (1, 2, 3)",
     period_a_label: str = "Q4 2025",
     period_b_label: str = "Q1 2026",
+    sample_size: int = 25000,
 ) -> Dict[str, Any]:
     """Compute PSI across tracked reliability features between two cohorts using DuckDB."""
     glob_pattern = str(parquet_dir / "**" / "*.parquet").replace("\\", "/")
@@ -80,10 +81,30 @@ def analyze_fleet_drift(
         COUNT(CASE WHEN {period_a_filter} THEN 1 END) AS count_a,
         COUNT(CASE WHEN {period_b_filter} THEN 1 END) AS count_b
     FROM read_parquet('{glob_pattern}')
+    WHERE {period_a_filter} OR {period_b_filter}
     """
     counts_res = con.execute(q_counts).fetchdf().iloc[0]
     count_a = int(counts_res["count_a"])
     count_b = int(counts_res["count_b"])
+
+    # Sample representative cohorts efficiently across all drift features in a single pass
+    cols_sql = ", ".join(DRIFT_FEATURES)
+    q_sample = f"""
+    SELECT *, 'A' AS cohort FROM (
+        SELECT {cols_sql}
+        FROM read_parquet('{glob_pattern}')
+        WHERE {period_a_filter}
+    ) USING SAMPLE {sample_size} ROWS
+    UNION ALL
+    SELECT *, 'B' AS cohort FROM (
+        SELECT {cols_sql}
+        FROM read_parquet('{glob_pattern}')
+        WHERE {period_b_filter}
+    ) USING SAMPLE {sample_size} ROWS
+    """
+    df_sample = con.execute(q_sample).fetchdf()
+    df_a = df_sample[df_sample["cohort"] == "A"]
+    df_b = df_sample[df_sample["cohort"] == "B"]
 
     features_report = []
     max_psi = 0.0
@@ -93,17 +114,8 @@ def analyze_fleet_drift(
         attr_id = int(col.split("_")[1])
         desc = SMART_DESCRIPTIONS.get(attr_id, col)
 
-        q_feat = f"""
-        SELECT
-            {col} AS val,
-            CASE WHEN {period_a_filter} THEN 'A' ELSE 'B' END AS cohort
-        FROM read_parquet('{glob_pattern}')
-        WHERE ({period_a_filter} OR {period_b_filter}) AND {col} IS NOT NULL
-        """
-        df = con.execute(q_feat).fetchdf()
-
-        vals_a = df[df["cohort"] == "A"]["val"].to_numpy()
-        vals_b = df[df["cohort"] == "B"]["val"].to_numpy()
+        vals_a = df_a[col].dropna().to_numpy()
+        vals_b = df_b[col].dropna().to_numpy()
 
         if len(vals_a) > 0 and len(vals_b) > 0:
             psi, bins, exp_pct, act_pct = calculate_psi(vals_a, vals_b)
@@ -145,3 +157,4 @@ def analyze_fleet_drift(
         "drift_status": drift_status,
         "features": features_report,
     }
+
