@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>LifePredix</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#CBD3D6","surface-container":"#ebeeed","on-primary-fixed":"#001e2b","primary":"#00475f","secondary-fixed":"#d0e6f4","on-primary":"#ffffff","on-surface-variant":"#5E6B73","on-tertiary-fixed":"#2d1600","surface-container-low":"#f1f4f3","primary-fixed":"#c1e8ff","surface-container-highest":"#e0e3e2","on-error-container":"#93000a","tertiary-fixed":"#ffdcbf","on-background":"#181c1c","warning":"#B8862B","secondary-fixed-dim":"#b4cad7","on-secondary-fixed":"#081e28","outline-variant":"#c0c7cd","primary-container":"#1f5f7a","on-tertiary-fixed-variant":"#683c0a","on-surface":"#17232B","surface-container-lowest":"#FFFFFF","on-tertiary-container":"#ffc48e","secondary-container":"#d0e6f4","tertiary-fixed-dim":"#faba7e","inverse-on-surface":"#eef1f0","surface-bright":"#f7faf9","on-primary-container":"#9ed7f7","surface-variant":"#e0e3e2","surface-tint":"#276580","on-secondary-fixed-variant":"#354955","surface-container-high":"#E5EAE9","error-container":"#ffdad6","error":"#B23A2E","tertiary-container":"#7d4e1c","background":"#f7faf9","secondary":"#4d616d","on-secondary-container":"#536773","on-primary-fixed-variant":"#004d67","on-secondary":"#ffffff","inverse-primary":"#95ceed","on-tertiary":"#ffffff","inverse-surface":"#2d3131","surface-dim":"#d7dbda","surface":"#EEF1F0","primary-fixed-dim":"#95ceed","tertiary":"#613705","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-desktop":"2rem","space-lg":"1.25rem","space-md":"0.75rem","margin":"1.5rem","gutter":"1rem","space-xs":"0.25rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-xl":"2rem","radius-base":"0px","radius-interactive":"2px"},"fontFamily":{"body-md":["IBM Plex Sans"],"label-sm":["IBM Plex Sans"],"headline-xl":["Newsreader"],"body-lg":["IBM Plex Sans"],"headline-lg":["Newsreader"],"label-md":["IBM Plex Sans"],"headline-sm":["Newsreader"],"title-md":["IBM Plex Sans"],"headline-md":["Newsreader"],"body-sm":["IBM Plex Sans"]},"fontSize":{"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"label-sm":["10px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"600"}],"headline-xl":["40px",{"lineHeight":"48px","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-lg":["32px",{"lineHeight":"40px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"500"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-outline"><div class="h-16 max-w-[1440px] mx-auto px-10 flex items-center justify-between"><div class="flex items-center gap-10"><span class="font-headline-sm text-headline-sm text-on-surface select-none tracking-normal">LifePredix</span><nav class="flex items-center gap-8 h-16" data-active-classes="text-on-surface border-b-[1.5px] border-on-surface font-medium"><a aria-current="page" class="h-full flex items-center leading-none transition-colors text-on-surface border-b-[1.5px] border-on-surface font-medium" data-path="fleet" href="#">Fleet</a><a class="h-full flex items-center text-[15px] leading-none text-on-surface-variant hover:text-on-surface transition-colors" data-path="drive" href="#">Drive</a><a class="h-full flex items-center text-[15px] leading-none text-on-surface-variant hover:text-on-surface transition-colors" data-path="analyze" href="#">Analyze</a><a class="h-full flex items-center text-[15px] leading-none text-on-surface-variant hover:text-on-surface transition-colors" data-path="model" href="#">Model</a><a class="h-full flex items-center text-[15px] leading-none text-on-surface-variant hover:text-on-surface transition-colors" data-path="drift" href="#">Drift</a><a class="h-full flex items-center text-[15px] leading-none text-on-surface-variant hover:text-on-surface transition-colors" data-path="data-and-methodology" href="#">Data and methodology</a></nav></div><div class="font-body-md text-body-md text-on-surface-variant select-none">Data as of 31 Mar 2026</div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="max-w-[1240px] mx-auto px-10 py-12 bg-surface"><div class="flex flex-col w-full">
+<!-- Top Primary Finding & Editorial Subtitle -->
+<section class="mb-10">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-normal max-w-4xl">
+      On 31 March 2026, 312 of 41,876 drives scored above the risk threshold.
+    </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-2 font-normal">Evaluated across Backblaze European and US-West datacenters. Cumulative fleet telemetry evaluates 30-day failure risk.</p>
+</section>
+<!-- Quarterly Trajectory Chart Section -->
+<section class="mb-12">
+<div class="flex items-baseline justify-between mb-4">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">
+        Drives above the risk threshold each quarter
+      </h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Risk threshold: 0.65 (set on Model page)</span>
+</div>
+<!-- Inline Telemetry Line Chart -->
+<div class="w-full relative overflow-hidden">
+<svg class="w-full h-auto overflow-visible block" style="font-family: 'IBM Plex Sans', sans-serif;" viewbox="0 0 1160 220"><!-- Subtle horizontal grid lines --><line stroke="#CBD3D6" stroke-width="1" x1="40" x2="1140" y1="20" y2="20"></line><line stroke="#CBD3D6" stroke-width="1" x1="40" x2="1140" y1="65" y2="65"></line><line stroke="#CBD3D6" stroke-width="1" x1="40" x2="1140" y1="110" y2="110"></line><line stroke="#CBD3D6" stroke-width="1" x1="40" x2="1140" y1="155" y2="155"></line><line stroke="#CBD3D6" stroke-width="1" x1="40" x2="1140" y1="200" y2="200"></line><!-- Y Axis Scale Labels --><text fill="#5E6B73" font-size="11" text-anchor="end" x="32" y="24">500</text><text fill="#5E6B73" font-size="11" text-anchor="end" x="32" y="69">400</text><text fill="#5E6B73" font-size="11" text-anchor="end" x="32" y="114">300</text><text fill="#5E6B73" font-size="11" text-anchor="end" x="32" y="159">200</text><text fill="#5E6B73" font-size="11" text-anchor="end" x="32" y="204">100</text><!-- Threshold level dashed line --><line stroke="#5E6B73" stroke-dasharray="3 3" stroke-width="1" x1="40" x2="1140" y1="132" y2="132"></line><text fill="#5E6B73" font-size="11" text-anchor="end" x="1136" y="126">Threshold level</text><!-- Quarterly Data Points Line --><path d="M 60 160 L 180 142 L 300 118 L 420 80 L 540 102 L 660 122 L 780 134 L 900 115 L 1020 105" fill="none" stroke="#1F5F7A" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path><!-- Chart Data Points --><circle cx="60" cy="160" fill="#EEF1F0" r="3" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="180" cy="142" fill="#EEF1F0" r="3" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="300" cy="118" fill="#EEF1F0" r="3" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="420" cy="80" fill="#1F5F7A" r="3.5" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="540" cy="102" fill="#EEF1F0" r="3" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="660" cy="122" fill="#EEF1F0" r="3" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="780" cy="134" fill="#EEF1F0" r="3" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="900" cy="115" fill="#EEF1F0" r="3" stroke="#1F5F7A" stroke-width="1.5"></circle><circle cx="1020" cy="105" fill="#1F5F7A" r="3.5" stroke="#1F5F7A" stroke-width="1.5"></circle><!-- Terminal Value Tag --><text fill="#17232B" font-size="12" font-weight="600" x="1032" y="103">312</text><!-- X Axis Quarter Labels --><text fill="#5E6B73" font-size="11" text-anchor="middle" x="60" y="218">Q1 2024</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="180" y="218">Q2 2024</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="300" y="218">Q3 2024</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="420" y="218">Q4 2024</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="540" y="218">Q1 2025</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="660" y="218">Q2 2025</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="780" y="218">Q3 2025</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="900" y="218">Q4 2025</text><text fill="#5E6B73" font-size="11" text-anchor="middle" x="1020" y="218">Q1 2026</text></svg>
+</div>
+</section>
+<!-- Filter & Parameter Row -->
+<section class="flex items-center justify-between py-3 mb-4">
+<div class="flex items-center gap-3">
+<!-- Select: Model -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest text-on-surface font-body-sm text-body-sm pl-2.5 pr-7 py-1 rounded-[2px] border border-outline focus:outline-none focus:border-primary-container cursor-pointer">
+<option>Model: All models</option>
+<option>Seagate ST12000NM0007</option>
+<option>Seagate ST14000NM001G</option>
+<option>WDC WUH721816ALE6L4</option>
+<option>Toshiba MG07ACA14TE</option>
+<option>Toshiba MG08ACA16TE</option>
+</select>
+<div class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant flex items-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<!-- Select: Capacity -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest text-on-surface font-body-sm text-body-sm pl-2.5 pr-7 py-1 rounded-[2px] border border-outline focus:outline-none focus:border-primary-container cursor-pointer">
+<option>Capacity: All capacities</option>
+<option>12 TB</option>
+<option>14 TB</option>
+<option>16 TB</option>
+</select>
+<div class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant flex items-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<!-- Select: Risk -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest text-on-surface font-body-sm text-body-sm pl-2.5 pr-7 py-1 rounded-[2px] border border-outline focus:outline-none focus:border-primary-container cursor-pointer">
+<option>Risk: Above threshold</option>
+<option>Risk: High risk (≥ 0.85)</option>
+<option>Risk: Elevated (0.65–0.84)</option>
+<option>Risk: Fleetwide</option>
+</select>
+<div class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant flex items-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<!-- Select: Sort -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest text-on-surface font-body-sm text-body-sm pl-2.5 pr-7 py-1 rounded-[2px] border border-outline focus:outline-none focus:border-primary-container cursor-pointer">
+<option>Sort: Risk descending</option>
+<option>Sort: Risk ascending</option>
+<option>Sort: Age descending</option>
+<option>Sort: Serial A–Z</option>
+</select>
+<div class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant flex items-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Active Count Counter -->
+<div class="font-body-sm text-body-sm text-on-surface-variant select-none"><div class="flex items-center gap-4"><span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Risk threshold: 0.65</span><span class="text-outline-variant">|</span><span class="font-body-sm text-body-sm text-on-surface-variant">Showing 14 of 312 drives</span></div></div>
+</section>
+<!-- Dense Fleet Telemetry Table -->
+<section class="w-full">
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline"><th class="py-2.5 font-body-sm text-body-sm text-on-surface-variant font-medium w-[12%]">Serial</th><th class="py-2.5 font-body-sm text-body-sm text-on-surface-variant font-medium w-[22%]">Model</th><th class="py-2.5 font-body-sm text-body-sm text-on-surface-variant font-medium w-[9%]">Capacity</th><th class="py-2.5 font-body-sm text-body-sm text-on-surface-variant font-medium w-[11%]">Age in days</th><th class="py-2.5 font-body-sm text-body-sm text-on-surface-variant font-medium w-[16%]">Risk</th><th class="py-2.5 font-body-sm text-body-sm text-on-surface-variant font-medium w-[12%]">Status</th><th class="py-2.5 font-body-sm text-body-sm text-on-surface-variant font-medium w-[18%]">Main signal</th></tr>
+</thead>
+<tbody class="divide-y divide-outline">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZJV0Z7B1</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST12000NM0007</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">12 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">1,180 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-error" style="width: 94%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.94</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-error inline-block shrink-0"></span>
+<span>High risk</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Uncorrectable errors rising</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">WDC-WUH7218-A49</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">WDC WUH721816ALE6L4</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">16 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">842 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-error" style="width: 91%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.91</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-error inline-block shrink-0"></span>
+<span>High risk</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Pending sectors spike</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZJV18XC0</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST12000NM0007</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">12 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">1,304 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-error" style="width: 89%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.89</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-error inline-block shrink-0"></span>
+<span>High risk</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Reallocated sectors accumulation</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZL2N89PQ</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST14000NM001G</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">14 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">914 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-error" style="width: 87%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.87</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-error inline-block shrink-0"></span>
+<span>High risk</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">High command timeout frequency</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">79O0A02ZFT2G</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Toshiba MG07ACA14TE</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">14 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">1,022 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-error" style="width: 85%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.85</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-error inline-block shrink-0"></span>
+<span>High risk</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Uncorrectable errors rising</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZJV2K90A</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST12000NM0007</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">12 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">1,215 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-warning" style="width: 82%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.82</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span>
+<span>Elevated</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Vibration delta outside tolerance</td>
+</tr>
+<!-- Row 7 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZL2M184C</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST14000NM001G</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">14 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">760 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-warning" style="width: 79%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.79</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span>
+<span>Elevated</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Pending sectors spike</td>
+</tr>
+<!-- Row 8 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">WDC-WUH7218-D02</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">WDC WUH721816ALE6L4</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">16 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">648 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-warning" style="width: 76%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.76</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span>
+<span>Elevated</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Read soft error rate deviation</td>
+</tr>
+<!-- Row 9 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">81P0A011FD1H</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Toshiba MG08ACA16TE</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">16 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">480 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-warning" style="width: 74%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.74</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span>
+<span>Elevated</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Reallocated sectors accumulation</td>
+</tr>
+<!-- Row 10 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZJV1TL09</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST12000NM0007</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">12 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">1,340 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-warning" style="width: 71%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.71</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span>
+<span>Elevated</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Seek error rate gradient drift</td>
+</tr>
+<!-- Row 11 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZL2B3198</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST14000NM001G</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">14 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">890 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-warning" style="width: 68%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.68</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span>
+<span>Elevated</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">High command timeout frequency</td>
+</tr>
+<!-- Row 12 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">WDC-WUH7218-C81</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">WDC WUH721816ALE6L4</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">16 TB</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">512 days</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-3 w-36">
+<div class="flex-1 h-1.5 bg-outline/40">
+<div class="h-full bg-warning" style="width: 66%;"></div>
+</div>
+<span class="font-mono text-body-sm tabular-nums w-8">0.66</span>
+</div>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface">
+<span class="inline-flex items-center gap-2">
+<span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span>
+<span>Elevated</span>
+</span>
+</td>
+<td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Pending sectors spike</td>
+</tr>
+<!-- Row 13 -->
+<tr class="hover:bg-surface-container-low transition-colors"><td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">79O0A089FT2G</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface">Toshiba MG07ACA14TE</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">14 TB</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">980 days</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface"><div class="flex items-center gap-3 w-36"><div class="flex-1 h-1.5 bg-outline/40"><div class="h-full bg-warning" style="width: 67%;"></div></div><span class="font-mono text-body-sm tabular-nums w-8">0.67</span></div></td><td class="py-2.5 font-body-sm text-body-sm text-on-surface"><span class="inline-flex items-center gap-2"><span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span><span>Elevated</span></span></td><td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Minor spin retry count</td></tr>
+<!-- Row 14 -->
+<tr class="hover:bg-surface-container-low transition-colors"><td class="py-2.5 font-body-sm text-body-sm font-medium text-on-surface font-mono">ZJV2A57L</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface">Seagate ST12000NM0007</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">12 TB</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant tabular-nums">1,120 days</td><td class="py-2.5 font-body-sm text-body-sm text-on-surface"><div class="flex items-center gap-3 w-36"><div class="flex-1 h-1.5 bg-outline/40"><div class="h-full bg-warning" style="width: 65%;"></div></div><span class="font-mono text-body-sm tabular-nums w-8">0.65</span></div></td><td class="py-2.5 font-body-sm text-body-sm text-on-surface"><span class="inline-flex items-center gap-2"><span class="w-[7px] h-[7px] bg-warning inline-block shrink-0"></span><span>Elevated</span></span></td><td class="py-2.5 font-body-sm text-body-sm text-on-surface-variant">Thermal variance stabilization</td></tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination & Range Footnote -->
+<div class="flex items-center justify-between pt-4 border-t border-outline">
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+        Rows 1–14 of 312 drives filtered
+      </span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1 font-body-sm text-body-sm text-on-surface bg-surface-container-lowest border border-outline rounded-[2px] opacity-60 cursor-not-allowed" disabled="" type="button">
+          Previous
+        </button>
+<button class="px-3 py-1 font-body-sm text-body-sm text-on-surface bg-surface-container-lowest border border-outline rounded-[2px] hover:bg-surface-container-high transition-colors" type="button">
+          Next
+        </button>
+</div>
+</div>
+</section>
+</div></div></main></body></html>
