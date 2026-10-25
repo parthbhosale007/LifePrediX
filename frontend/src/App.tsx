@@ -10,9 +10,9 @@ import { api } from './api';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabId>('fleet');
-  const [selectedSerial, setSelectedSerial] = useState<string>('ZJV25KMN');
-  const [threshold, setThreshold] = useState<number>(0.65);
-  const [asOfDate, setAsOfDate] = useState<string>('31 Mar 2026');
+  const [selectedSerial, setSelectedSerial] = useState<string>('ZHZ3DV02');
+  const [threshold, setThreshold] = useState<number>(0.10);
+  const [asOfDate, setAsOfDate] = useState<string>('2026-03-31');
 
   useEffect(() => {
     async function initMeta() {

@@ -217,7 +217,7 @@ export const AnalyzeView: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="mt-3 w-full py-3 bg-primary text-on-primary text-xs font-semibold uppercase tracking-wider rounded-[2px] hover:opacity-90 transition-opacity"
+              className="mt-3 w-full py-3 bg-primary text-on-primary text-xs font-semibold rounded-[2px] hover:opacity-90 transition-opacity"
             >
               {loading ? 'Evaluating Model Ingestion...' : 'Evaluate Drive Telemetry'}
             </button>
@@ -271,7 +271,7 @@ export const AnalyzeView: React.FC = () => {
 
               {/* SHAP Explanations */}
               <div className="flex flex-col gap-3 pt-4 border-t border-outline">
-                <span className="text-xs font-semibold text-on-surface uppercase tracking-wider">
+                <span className="text-xs font-semibold text-on-surface">
                   Top Contributing Attributes (SHAP TreeExplainer)
                 </span>
                 <div className="flex flex-col gap-3">

@@ -72,19 +72,19 @@ export const MethodologyView: React.FC = () => {
           <h2 className="font-headline text-2xl text-on-surface">4. Data Leakage Prevention</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 bg-surface-container-low border border-outline rounded-[2px]">
-              <span className="font-semibold block mb-1 text-xs uppercase tracking-wider text-primary">Temporal Split</span>
+              <h3 className="font-semibold block mb-1 text-xs text-on-surface">Temporal split</h3>
               <p className="text-xs text-on-surface-variant">
                 Training, validation, and testing partitions are strictly separated by date. No future telemetry is ever visible during training.
               </p>
             </div>
             <div className="p-4 bg-surface-container-low border border-outline rounded-[2px]">
-              <span className="font-semibold block mb-1 text-xs uppercase tracking-wider text-primary">Drive Disjointness</span>
+              <h3 className="font-semibold block mb-1 text-xs text-on-surface">Drive disjointness</h3>
               <p className="text-xs text-on-surface-variant">
                 A hard drive serial that appears in the training set never appears in the evaluation or test splits, preventing memorization.
               </p>
             </div>
             <div className="p-4 bg-surface-container-low border border-outline rounded-[2px]">
-              <span className="font-semibold block mb-1 text-xs uppercase tracking-wider text-primary">Feature Windowing</span>
+              <h3 className="font-semibold block mb-1 text-xs text-on-surface">Feature windowing</h3>
               <p className="text-xs text-on-surface-variant">
                 All SMART rolling statistics (7d and 30d deltas) are computed strictly backwards from day <em className="font-serif">t</em>.
               </p>

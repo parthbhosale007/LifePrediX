@@ -13,6 +13,7 @@ export const ModelView: React.FC<ModelViewProps> = ({
 }) => {
   const [metrics, setMetrics] = useState<ModelMetricsResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [trainPeriod, setTrainPeriod] = useState<string>('2024 Q1 – 2025 Q4');
   const [evalPeriod, setEvalPeriod] = useState<string>('2026 Q1 (Out-of-time holdout)');
   const [costRatio, setCostRatio] = useState<number>(10); // 10:1 cost of missed failure vs false alarm
@@ -23,35 +24,10 @@ export const ModelView: React.FC<ModelViewProps> = ({
       const res = await api.getModelMetrics();
       if (res) {
         setMetrics(res);
+        setError(null);
       } else {
-        // Fallback structure per Stitch design specification
-        setMetrics({
-          train_period: '2024 Q1 – 2025 Q4',
-          test_period: '2026 Q1 (Out-of-time holdout)',
-          total_test_drives: 41876,
-          auc_pr: null, // Shows '--' before Phase 3 training
-          recall_at_threshold: null,
-          precision_at_threshold: null,
-          false_discovery_rate: null,
-          pr_curve: [],
-          confusion_matrix: { tp: 268, fp: 44, tn: 41520, fn: 44 },
-          baselines: {
-            rule_heuristic: { precision: 0.18, recall: 0.74, f1: 0.29 },
-            logistic_regression: { auc_pr: 0.46, precision: 0.52, recall: 0.68 },
-            lightgbm: { auc_pr: 0.72, precision: 0.86, recall: 0.86 },
-          },
-          per_family: [
-            { family: 'Seagate (ST12000, ST14000)', drives: 24150, failures: 182, recall: 0.88, precision: 0.85 },
-            { family: 'WDC Ultrastar (WUH7218)', drives: 11420, failures: 74, recall: 0.84, precision: 0.89 },
-            { family: 'Toshiba (MG07, MG08)', drives: 6306, failures: 56, recall: 0.82, precision: 0.82 },
-          ],
-          cost_curve: [
-            { cost_ratio: 5, optimal_threshold: 0.72, total_cost: 1420 },
-            { cost_ratio: 10, optimal_threshold: 0.65, total_cost: 1860 },
-            { cost_ratio: 20, optimal_threshold: 0.54, total_cost: 2450 },
-            { cost_ratio: 50, optimal_threshold: 0.42, total_cost: 3910 },
-          ],
-        });
+        setMetrics(null);
+        setError('Model evaluation metrics unavailable or backend service is offline.');
       }
       setLoading(false);
     }
@@ -61,6 +37,13 @@ export const ModelView: React.FC<ModelViewProps> = ({
 
   return (
     <div className="flex flex-col w-full">
+      {error && (
+        <div className="mb-8 p-4 bg-error-container text-on-error-container text-xs rounded-[2px] border border-error">
+          <strong className="font-semibold block mb-0.5">Metrics Unavailable</strong>
+          {error}
+        </div>
+      )}
+
       {/* Top Headline / Scientific Storage Finding */}
       <header className="mb-10 pb-6 border-b border-outline">
         <h1 className="font-headline text-3xl sm:text-4xl text-on-surface tracking-tight max-w-4xl">
@@ -108,7 +91,7 @@ export const ModelView: React.FC<ModelViewProps> = ({
       <section className="mb-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="p-4 bg-surface-container-lowest border border-outline rounded-[2px]">
-            <div className="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Recall</div>
+            <div className="text-xs text-on-surface-variant font-medium">Recall</div>
             <div className="font-headline text-2xl text-on-surface mt-1">
               {metrics?.recall_at_threshold !== null && metrics?.recall_at_threshold !== undefined
                 ? `${(metrics.recall_at_threshold * 100).toFixed(1)}%`
@@ -120,7 +103,7 @@ export const ModelView: React.FC<ModelViewProps> = ({
           </div>
 
           <div className="p-4 bg-surface-container-lowest border border-outline rounded-[2px]">
-            <div className="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Precision</div>
+            <div className="text-xs text-on-surface-variant font-medium">Precision</div>
             <div className="font-headline text-2xl text-on-surface mt-1">
               {metrics?.precision_at_threshold !== null && metrics?.precision_at_threshold !== undefined
                 ? `${(metrics.precision_at_threshold * 100).toFixed(1)}%`
@@ -132,7 +115,7 @@ export const ModelView: React.FC<ModelViewProps> = ({
           </div>
 
           <div className="p-4 bg-surface-container-lowest border border-outline rounded-[2px]">
-            <div className="text-xs text-on-surface-variant font-medium uppercase tracking-wider">False discovery rate</div>
+            <div className="text-xs text-on-surface-variant font-medium">False discovery rate</div>
             <div className="font-headline text-2xl text-on-surface mt-1">
               {metrics?.false_discovery_rate !== null && metrics?.false_discovery_rate !== undefined
                 ? `${(metrics.false_discovery_rate * 100).toFixed(1)}%`
@@ -142,11 +125,11 @@ export const ModelView: React.FC<ModelViewProps> = ({
           </div>
 
           <div className="p-4 bg-surface-container-lowest border border-outline rounded-[2px]">
-            <div className="text-xs text-on-surface-variant font-medium uppercase tracking-wider">AUC-PR</div>
+            <div className="text-xs text-on-surface-variant font-medium">AUC-PR</div>
             <div className="font-headline text-2xl text-on-surface mt-1">
               {metrics?.auc_pr !== null && metrics?.auc_pr !== undefined ? metrics.auc_pr.toFixed(3) : '--'}
             </div>
-            <div className="text-xs text-on-surface-variant mt-1">Baseline prevalence: 0.74%</div>
+            <div className="text-xs text-on-surface-variant mt-1">Area under precision-recall curve</div>
           </div>
         </div>
       </section>
@@ -245,25 +228,41 @@ export const ModelView: React.FC<ModelViewProps> = ({
 
               {/* Confusion matrix */}
               <div className="mt-4 p-4 bg-surface-container-low rounded-[2px] border border-outline">
-                <span className="text-xs font-semibold text-on-surface uppercase tracking-wider block mb-3">
-                  Confusion Matrix at Operational Cutoff ({currentThreshold.toFixed(2)})
+                <span className="text-xs font-semibold text-on-surface block mb-3">
+                  Confusion matrix at operational cutoff ({currentThreshold.toFixed(2)})
                 </span>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3 bg-surface-bright border border-outline rounded-[2px]">
-                    <span className="text-on-surface-variant block">True Positives (Alerted & Failed)</span>
-                    <span className="font-mono text-lg font-bold text-primary">268</span>
+                    <span className="text-on-surface-variant block">True positives (alerted & failed)</span>
+                    <span className="font-mono text-lg font-bold text-primary">
+                      {metrics?.confusion_matrix?.tp !== null && metrics?.confusion_matrix?.tp !== undefined
+                        ? metrics.confusion_matrix.tp.toLocaleString()
+                        : '--'}
+                    </span>
                   </div>
                   <div className="p-3 bg-surface-bright border border-outline rounded-[2px]">
-                    <span className="text-on-surface-variant block">False Positives (False Alarms)</span>
-                    <span className="font-mono text-lg font-bold text-warning">44</span>
+                    <span className="text-on-surface-variant block">False positives (false alarms)</span>
+                    <span className="font-mono text-lg font-bold text-warning">
+                      {metrics?.confusion_matrix?.fp !== null && metrics?.confusion_matrix?.fp !== undefined
+                        ? metrics.confusion_matrix.fp.toLocaleString()
+                        : '--'}
+                    </span>
                   </div>
                   <div className="p-3 bg-surface-bright border border-outline rounded-[2px]">
-                    <span className="text-on-surface-variant block">False Negatives (Missed Failures)</span>
-                    <span className="font-mono text-lg font-bold text-error">44</span>
+                    <span className="text-on-surface-variant block">False negatives (missed failures)</span>
+                    <span className="font-mono text-lg font-bold text-error">
+                      {metrics?.confusion_matrix?.fn !== null && metrics?.confusion_matrix?.fn !== undefined
+                        ? metrics.confusion_matrix.fn.toLocaleString()
+                        : '--'}
+                    </span>
                   </div>
                   <div className="p-3 bg-surface-bright border border-outline rounded-[2px]">
-                    <span className="text-on-surface-variant block">True Negatives (Healthy Fleet)</span>
-                    <span className="font-mono text-lg font-bold text-on-surface">41,520</span>
+                    <span className="text-on-surface-variant block">True negatives (healthy fleet)</span>
+                    <span className="font-mono text-lg font-bold text-on-surface">
+                      {metrics?.confusion_matrix?.tn !== null && metrics?.confusion_matrix?.tn !== undefined
+                        ? metrics.confusion_matrix.tn.toLocaleString()
+                        : '--'}
+                    </span>
                   </div>
                 </div>
               </div>

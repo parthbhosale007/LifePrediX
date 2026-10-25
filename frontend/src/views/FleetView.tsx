@@ -11,6 +11,7 @@ export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold =
   const [data, setData] = useState<FleetResponse | null>(null);
   const [trend, setTrend] = useState<FleetTrendPoint[] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedModel, setSelectedModel] = useState<string>('all');
   const [selectedCapacity, setSelectedCapacity] = useState<string>('all');
   const [selectedRisk, setSelectedRisk] = useState<string>('above');
@@ -31,44 +32,16 @@ export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold =
 
       if (fleetRes) {
         setData(fleetRes);
+        setError(null);
       } else {
-        // Fallback default structure from Stitch template
-        setData({
-          date: '31 March 2026',
-          total_scored: 41876,
-          above_threshold: 312,
-          threshold: threshold,
-          page: 1,
-          page_size: 20,
-          total_pages: 16,
-          drives: [
-            { serial: 'ZJV0Z7B1', model: 'Seagate ST12000NM0007', capacity: '12 TB', age_days: 1420, risk: 0.94, status: 'high', main_signal: 'Pending sectors rising' },
-            { serial: 'WUH72181-992', model: 'WDC WUH721816ALE6L4', capacity: '16 TB', age_days: 890, risk: 0.89, status: 'high', main_signal: 'Uncorrectable read errors' },
-            { serial: 'ZJV25KMN', model: 'Seagate ST12000NM000J', capacity: '12 TB', age_days: 1102, risk: 0.88, status: 'high', main_signal: 'Uncorrectable read errors' },
-            { serial: 'MG08-98441', model: 'Toshiba MG08ACA16TE', capacity: '16 TB', age_days: 640, risk: 0.82, status: 'elevated', main_signal: 'Thermal variance + CRC' },
-            { serial: 'ZJV189AX', model: 'Seagate ST14000NM001G', capacity: '14 TB', age_days: 1210, risk: 0.79, status: 'elevated', main_signal: 'Reallocated sectors increasing' },
-            { serial: 'WUH72181-441', model: 'WDC WUH721816ALE6L4', capacity: '16 TB', age_days: 930, risk: 0.74, status: 'elevated', main_signal: 'Command timeouts' },
-            { serial: 'MG07-11204', model: 'Toshiba MG07ACA14TE', capacity: '14 TB', age_days: 1450, risk: 0.69, status: 'elevated', main_signal: 'Head flying hours aging' },
-            { serial: 'ZJV0449L', model: 'Seagate ST12000NM0007', capacity: '12 TB', age_days: 1620, risk: 0.67, status: 'elevated', main_signal: 'Pending sector accumulation' },
-          ],
-        });
+        setData(null);
+        setError('Unable to connect to LifePredix backend service at http://localhost:8000. Start backend server with ./run.ps1 serve');
       }
 
       if (trendRes) {
         setTrend(trendRes);
       } else {
-        // Fallback quarterly trend points from Stitch design
-        setTrend([
-          { quarter: 'Q1 2024', count: 160, threshold },
-          { quarter: 'Q2 2024', count: 180, threshold },
-          { quarter: 'Q3 2024', count: 220, threshold },
-          { quarter: 'Q4 2024', count: 380, threshold },
-          { quarter: 'Q1 2025', count: 320, threshold },
-          { quarter: 'Q2 2025', count: 280, threshold },
-          { quarter: 'Q3 2025', count: 250, threshold },
-          { quarter: 'Q4 2025', count: 290, threshold },
-          { quarter: 'Q1 2026', count: 312, threshold },
-        ]);
+        setTrend([]);
       }
       setLoading(false);
     }
@@ -80,6 +53,13 @@ export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold =
 
   return (
     <div className="flex flex-col w-full">
+      {error && (
+        <div className="mb-8 p-4 bg-error-container text-on-error-container text-xs rounded-[2px] border border-error">
+          <strong className="font-semibold block mb-0.5">Backend Service Offline</strong>
+          {error}
+        </div>
+      )}
+
       {/* Top Primary Finding & Subtitle */}
       <section className="mb-10">
         <h1 className="font-headline text-3xl sm:text-4xl text-on-surface tracking-normal max-w-4xl">
@@ -235,7 +215,14 @@ export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold =
             </tr>
           </thead>
           <tbody className="divide-y divide-outline text-xs">
-            {drives.map((drive) => {
+            {drives.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-on-surface-variant text-xs">
+                  {error ? 'Service offline. No fleet telemetry available.' : 'No active drives matched the selected filter criteria.'}
+                </td>
+              </tr>
+            ) : (
+              drives.map((drive) => {
               const riskPct = drive.risk !== null ? Math.round(drive.risk * 100) : null;
               const isHigh = drive.status === 'high';
               const isElevated = drive.status === 'elevated';
@@ -280,7 +267,7 @@ export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold =
                       }`}
                     >
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${
+                        className={`w-1.5 h-1.5 rounded-none ${
                           isHigh ? 'bg-error' : isElevated ? 'bg-warning' : 'bg-secondary'
                         }`}
                       />
@@ -290,7 +277,7 @@ export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold =
                   <td className="py-3 px-4 text-on-surface-variant">{drive.main_signal}</td>
                 </tr>
               );
-            })}
+            }))}
           </tbody>
         </table>
       </section>

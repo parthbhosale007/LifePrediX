@@ -7,38 +7,27 @@ interface DriveViewProps {
   onBackToFleet?: () => void;
 }
 
-export const DriveView: React.FC<DriveViewProps> = ({ serial = 'ZJV25KMN', onBackToFleet }) => {
+export const DriveView: React.FC<DriveViewProps> = ({ serial, onBackToFleet }) => {
   const [drive, setDrive] = useState<DriveDetail | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<boolean>(false);
   const [exportSuccess, setExportSuccess] = useState<boolean>(false);
 
   useEffect(() => {
     async function loadDrive() {
+      if (!serial) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       const res = await api.getDrive(serial);
       if (res) {
         setDrive(res);
+        setError(null);
       } else {
-        // Fallback default structure from Stitch design
-        setDrive({
-          serial: serial,
-          model: 'Seagate ST12000NM000J',
-          capacity: '12 TB',
-          status: 'high',
-          risk: 0.88,
-          survival_window_days: [14, 28],
-          confidence: 0.92,
-          narrative: `Drive ${serial} entered high-risk status following sudden accumulation of uncorrectable read errors and pending sectors.`,
-          recommended_action: 'Schedule replacement during next maintenance cycle; initiate predictive mirror migration within 72 hours.',
-          history: [],
-          attributions: [
-            { feature: 'smart_187_raw', name: 'Reported uncorrectable errors (SMART 187)', impact: 0.48, value: 38 },
-            { feature: 'smart_197_raw', name: 'Current pending sectors (SMART 197)', impact: 0.29, value: 64 },
-            { feature: 'smart_5_raw', name: 'Reallocated sectors (SMART 5)', impact: 0.14, value: 142 },
-            { feature: 'smart_9_raw', name: 'Drive age in service (SMART 9)', impact: 0.03, value: '26,480 hrs' },
-          ],
-        });
+        setDrive(null);
+        setError(`Telemetry for drive ${serial} is unavailable or backend service is offline.`);
       }
       setLoading(false);
     }
@@ -68,6 +57,13 @@ export const DriveView: React.FC<DriveViewProps> = ({ serial = 'ZJV25KMN', onBac
         >
           ← Back to fleet table
         </button>
+      )}
+
+      {error && (
+        <div className="mb-6 p-4 bg-error-container text-on-error-container text-xs rounded-[2px] border border-error">
+          <strong className="font-semibold block mb-0.5">Telemetry Unavailable</strong>
+          {error}
+        </div>
       )}
 
       {/* Document Header & Dossier Identification */}
@@ -117,7 +113,7 @@ export const DriveView: React.FC<DriveViewProps> = ({ serial = 'ZJV25KMN', onBac
 
           <div className="lg:col-span-4 flex flex-col justify-between bg-surface-container-low p-5 rounded-[2px] border border-outline">
             <div>
-              <span className="block text-xs text-on-surface-variant mb-1 uppercase tracking-wider">
+              <span className="block text-xs font-semibold text-on-surface-variant mb-1">
                 Survival window
               </span>
               <p className="font-headline text-xl text-on-surface">

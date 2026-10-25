@@ -5,6 +5,7 @@ import { DriftResponse } from '../types';
 export const DriftView: React.FC = () => {
   const [drift, setDrift] = useState<DriftResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [periodA, setPeriodA] = useState<string>('Q4 2025');
   const [periodB, setPeriodB] = useState<string>('Q1 2026');
 
@@ -14,85 +15,10 @@ export const DriftView: React.FC = () => {
       const res = await api.getDrift(periodA, periodB);
       if (res) {
         setDrift(res);
+        setError(null);
       } else {
-        // Fallback default structure from Stitch design
-        setDrift({
-          period_a: 'Q4 2025',
-          period_b: 'Q1 2026',
-          period_a_count: 48120,
-          period_b_count: 56320,
-          max_psi: 0.186,
-          max_psi_feature: 'Power-on hours',
-          drift_status: 'Nominal operational gradient',
-          features: [
-            {
-              name: 'Power-on hours',
-              feature: 'smart_9_raw',
-              psi: 0.186,
-              status: 'moderate',
-              distribution: {
-                bins: ['0–5k', '5k–10k', '10k–20k', '20k–30k', '30k+'],
-                period_a_counts: [12, 18, 32, 28, 10],
-                period_b_counts: [22, 24, 26, 20, 8],
-              },
-            },
-            {
-              name: 'Operating temperature',
-              feature: 'smart_194_raw',
-              psi: 0.082,
-              status: 'low',
-              distribution: {
-                bins: ['<30°C', '30–35°C', '35–40°C', '40–45°C', '>45°C'],
-                period_a_counts: [8, 42, 38, 10, 2],
-                period_b_counts: [5, 38, 44, 11, 2],
-              },
-            },
-            {
-              name: 'Current pending sectors',
-              feature: 'smart_197_raw',
-              psi: 0.014,
-              status: 'low',
-              distribution: {
-                bins: ['0', '1–10', '11–50', '51–100', '100+'],
-                period_a_counts: [98.2, 1.1, 0.4, 0.2, 0.1],
-                period_b_counts: [98.1, 1.2, 0.4, 0.2, 0.1],
-              },
-            },
-            {
-              name: 'Reported uncorrectable errors',
-              feature: 'smart_187_raw',
-              psi: 0.019,
-              status: 'low',
-              distribution: {
-                bins: ['0', '1–5', '6–20', '21–50', '50+'],
-                period_a_counts: [98.6, 0.8, 0.3, 0.2, 0.1],
-                period_b_counts: [98.4, 0.9, 0.4, 0.2, 0.1],
-              },
-            },
-            {
-              name: 'Reallocated sectors',
-              feature: 'smart_5_raw',
-              psi: 0.022,
-              status: 'low',
-              distribution: {
-                bins: ['0', '1–10', '11–50', '51–100', '100+'],
-                period_a_counts: [97.8, 1.3, 0.5, 0.3, 0.1],
-                period_b_counts: [97.5, 1.5, 0.6, 0.3, 0.1],
-              },
-            },
-            {
-              name: 'Command timeout',
-              feature: 'smart_188_raw',
-              psi: 0.009,
-              status: 'low',
-              distribution: {
-                bins: ['0', '1–5', '6–20', '20+'],
-                period_a_counts: [99.1, 0.5, 0.3, 0.1],
-                period_b_counts: [99.0, 0.6, 0.3, 0.1],
-              },
-            },
-          ],
-        });
+        setDrift(null);
+        setError('Fleet drift analytics unavailable or backend service is offline.');
       }
       setLoading(false);
     }
@@ -102,6 +28,13 @@ export const DriftView: React.FC = () => {
 
   return (
     <div className="flex flex-col w-full">
+      {error && (
+        <div className="mb-6 p-4 bg-error-container text-on-error-container text-xs rounded-[2px] border border-error">
+          <strong className="font-semibold block mb-0.5">Drift Analytics Unavailable</strong>
+          {error}
+        </div>
+      )}
+
       {/* Top Archival Header */}
       <div className="flex flex-col gap-6 pb-8 border-b border-outline">
         <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-on-surface-variant font-mono">
@@ -109,11 +42,11 @@ export const DriftView: React.FC = () => {
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-2">
               <span className="inline-block w-4 h-0 border-b border-dashed border-secondary" />
-              Baseline: {periodA} (n={drift?.period_a_count.toLocaleString() ?? '48,120'})
+              Baseline: {periodA} (n={drift?.period_a_count?.toLocaleString() ?? '--'})
             </span>
             <span className="flex items-center gap-2">
               <span className="inline-block w-4 h-0 border-b-2 border-solid border-primary" />
-              Current: {periodB} (n={drift?.period_b_count.toLocaleString() ?? '56,320'})
+              Current: {periodB} (n={drift?.period_b_count?.toLocaleString() ?? '--'})
             </span>
           </div>
         </div>
