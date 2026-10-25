@@ -72,3 +72,4 @@ switch ($Command) {
         Write-Host "Usage: .\run.ps1 [download|build|train|evaluate|score|serve|frontend|test]" -ForegroundColor Yellow
     }
 }
+
