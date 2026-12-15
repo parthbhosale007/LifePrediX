@@ -4,8 +4,6 @@ import { FleetView } from './views/FleetView';
 import { DriveView } from './views/DriveView';
 import { AnalyzeView } from './views/AnalyzeView';
 import { ModelView } from './views/ModelView';
-import { DriftView } from './views/DriftView';
-import { MethodologyView } from './views/MethodologyView';
 import { api } from './api';
 
 export const App: React.FC = () => {
@@ -42,6 +40,10 @@ export const App: React.FC = () => {
             <FleetView onSelectDrive={handleSelectDrive} threshold={threshold} />
           )}
 
+          {activeTab === 'analyze' && (
+            <AnalyzeView onSelectDrive={handleSelectDrive} />
+          )}
+
           {activeTab === 'drive' && (
             <DriveView
               serial={selectedSerial}
@@ -49,18 +51,12 @@ export const App: React.FC = () => {
             />
           )}
 
-          {activeTab === 'analyze' && <AnalyzeView />}
-
           {activeTab === 'model' && (
             <ModelView
               currentThreshold={threshold}
               onThresholdChange={(newThresh) => setThreshold(newThresh)}
             />
           )}
-
-          {activeTab === 'drift' && <DriftView />}
-
-          {activeTab === 'data-and-methodology' && <MethodologyView />}
         </div>
       </main>
 

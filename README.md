@@ -61,7 +61,7 @@ All workflows are automated via PowerShell script `run.ps1`:
 # 5. Run batch scoring job to materialize scores in DuckDB (sub-20ms reads)
 .\run.ps1 score
 
-# 6. Start the FastAPI backend server (http://localhost:8000)
+# 6. Start the FastAPI backend server (http://localhost:8001)
 .\run.ps1 serve
 
 # 7. Start the React frontend development server (http://localhost:5173)
@@ -93,7 +93,7 @@ LifePrediX/
 │   ├── api/                  # FastAPI app, Pydantic schemas, REST endpoints
 │   └── drift.py              # Population Stability Index (PSI) drift analytics
 ├── frontend/                 # Unified React + Vite + TypeScript web interface
-│   ├── src/views/            # Fleet, Drive, Analyze, Model, Drift, Methodology views
+│   ├── src/views/            # FleetView, AnalyzeView, DriveView, ModelView
 │   └── src/api.ts            # Typed REST API client
 ├── tests/                    # Unit tests for labeling, data pipeline, and API endpoints
 └── docs/
@@ -106,14 +106,16 @@ LifePrediX/
 
 ## 5. API Reference
 
-The FastAPI service exposes an interactive OpenAPI spec at `http://localhost:8000/docs`:
+The FastAPI service exposes an interactive OpenAPI spec at `http://localhost:8001/docs`:
 
 - `GET /api/meta`: Data as-of date, dataset provenance, model version, and decision threshold.
-- `GET /api/fleet?date=&model=&capacity=&threshold=&sort=&page=`: Paginated fleet health with risk scores, status, and SHAP plain-language main signals.
-- `GET /api/fleet/trend`: Longitudinal fleet health trend.
+- `GET /api/fleet/stats`: Real-time fleet summary counts and manufacturer reliability breakdown.
+- `GET /api/fleet?date=&search=&status=&model=&capacity=&threshold=&sort=&page=`: Paginated fleet health with risk scores, status, and SHAP plain-language main signals.
+- `GET /api/fleet/trend`: Quarterly fleet failure trajectory.
 - `GET /api/drives/{serial}?date=`: Single drive SMART historical trajectories, risk timeline, top SHAP features, and rule-based operational recommendation.
+- `GET /api/analyze/presets`: Verified Backblaze drive presets (healthy, aging, failing) for 1-click testing.
 - `POST /api/analyze`: Ad-hoc scoring for custom SMART inputs with out-of-distribution (OOD) detection.
-- `GET /api/model/metrics`: PR curve points, baseline comparison, confusion matrix, and cost curve data.
+- `GET /api/model/metrics`: PR curve points, baseline comparison, confusion matrix, and per-family accuracy.
 - `GET /api/drift?period_a=&period_b=`: Population Stability Index (PSI) per feature and distribution histogram bins.
 
 ---

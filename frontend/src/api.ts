@@ -1,15 +1,17 @@
 import {
   ApiMeta,
   FleetResponse,
+  FleetStatsResponse,
   FleetTrendPoint,
   DriveDetail,
   AnalyzeRequest,
   AnalyzeResponse,
+  PresetDrive,
   ModelMetricsResponse,
   DriftResponse,
 } from './types';
 
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = 'http://localhost:8001/api';
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T | null> {
   try {
@@ -30,8 +32,14 @@ export const api = {
     return fetchJson<ApiMeta>(`${API_BASE}/meta`);
   },
 
+  async getFleetStats(): Promise<FleetStatsResponse | null> {
+    return fetchJson<FleetStatsResponse>(`${API_BASE}/fleet/stats`);
+  },
+
   async getFleet(params?: {
     date?: string;
+    search?: string;
+    status?: string;
     model?: string;
     capacity?: string;
     threshold?: number;
@@ -40,6 +48,8 @@ export const api = {
   }): Promise<FleetResponse | null> {
     const query = new URLSearchParams();
     if (params?.date) query.set('date', params.date);
+    if (params?.search) query.set('search', params.search);
+    if (params?.status) query.set('status', params.status);
     if (params?.model) query.set('model', params.model);
     if (params?.capacity) query.set('capacity', params.capacity);
     if (params?.threshold !== undefined) query.set('threshold', params.threshold.toString());
@@ -63,6 +73,10 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
+  },
+
+  async getAnalyzePresets(): Promise<PresetDrive[] | null> {
+    return fetchJson<PresetDrive[]>(`${API_BASE}/analyze/presets`);
   },
 
   async getModelMetrics(trainEnd?: string, testStart?: string): Promise<ModelMetricsResponse | null> {

@@ -53,8 +53,8 @@ switch ($Command) {
     }
 
     "serve" {
-        Show-Header "Starting FastAPI Backend Server (http://localhost:8000)"
-        uvicorn lifepredix.api.app:app --host 0.0.0.0 --port 8000 --reload
+        Show-Header "Starting FastAPI Backend Server (http://localhost:8001)"
+        uvicorn lifepredix.api.app:app --host 0.0.0.0 --port 8001 --reload
     }
 
     "frontend" {

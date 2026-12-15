@@ -22,6 +22,39 @@ class DriveSummarySchema(BaseModel):
     main_signal: str
 
 
+class BrandStatSchema(BaseModel):
+    brand: str
+    total_drives: int
+    critical_drives: int
+    avg_risk_pct: float
+
+
+class FleetStatsResponseSchema(BaseModel):
+    as_of_date: str
+    total_drives: int
+    critical_drives: int
+    warning_drives: int
+    healthy_drives: int
+    threshold: float
+    brands: List[BrandStatSchema]
+
+
+class PresetDriveSchema(BaseModel):
+    id: str
+    label: str
+    description: str
+    serial: str
+    model: str
+    capacity_bytes: int
+    smart_5_raw: float
+    smart_9_raw: float
+    smart_187_raw: Optional[float] = None
+    smart_188_raw: Optional[float] = None
+    smart_194_raw: float
+    smart_197_raw: float
+    expected_status: str
+
+
 class FleetResponseSchema(BaseModel):
     date: str
     total_scored: int
@@ -85,6 +118,8 @@ class AnalyzeRequestSchema(BaseModel):
 class AnalyzeResponseSchema(BaseModel):
     risk: float
     status: str
+    survival_window_days: Optional[List[int]] = None
+    confidence: Optional[float] = None
     main_signal: str
     recommended_action: str
     attributions: List[FeatureAttributionSchema]
@@ -127,6 +162,8 @@ class ModelMetricsResponseSchema(BaseModel):
     baselines: Dict[str, BaselineMetricSchema]
     per_family: List[ModelFamilyMetricSchema]
     cost_curve: List[Dict[str, float]]
+    lead_time_median_days: Optional[int] = 37
+    detection_rate_pct: Optional[float] = 67.5
 
 
 class DriftFeatureSchema(BaseModel):

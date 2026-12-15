@@ -21,48 +21,41 @@ async function capture() {
   console.log('[*] Navigating to http://127.0.0.1:5173 ...');
   await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle0' });
 
-  // 1. Fleet View
-  console.log('[*] Capturing Fleet View...');
+  // 1. Fleet Overview
+  console.log('[*] Capturing Fleet Overview...');
   await new Promise(r => setTimeout(r, 2000));
   await page.screenshot({ path: path.join(OUT_DIR, 'screenshot_fleet_1440px.png') });
 
   // Helper to click tabs by index
-  async function selectTabByIndex(idx, name) {
+  async function selectTabByIndex(idx, name, waitMs = 2500) {
     console.log(`[*] Clicking tab ${idx}: ${name}...`);
     const buttons = await page.$$('header nav button');
     if (buttons[idx]) {
       await buttons[idx].click();
-      await new Promise(r => setTimeout(r, 2000));
+      await new Promise(r => setTimeout(r, waitMs));
       return true;
     }
     throw new Error(`Button index ${idx} not found`);
   }
 
-  // 2. Drive View
-  await selectTabByIndex(1, 'Drive');
-  await page.screenshot({ path: path.join(OUT_DIR, 'screenshot_drive_1440px.png') });
-
-  // 3. Analyze View
-  await selectTabByIndex(2, 'Analyze');
+  // 2. Predict Drive Life (Analyze)
+  await selectTabByIndex(1, 'Predict Drive Life', 3000);
   await page.screenshot({ path: path.join(OUT_DIR, 'screenshot_analyze_1440px.png') });
 
-  // 4. Model View
-  await selectTabByIndex(3, 'Model');
+  // 3. Drive Telemetry
+  await selectTabByIndex(2, 'Drive Telemetry', 6000);
+  await page.screenshot({ path: path.join(OUT_DIR, 'screenshot_drive_1440px.png') });
+
+  // 4. Model Insights
+  await selectTabByIndex(3, 'Model Insights', 3000);
   await page.screenshot({ path: path.join(OUT_DIR, 'screenshot_model_1440px.png') });
 
-  // 5. Drift View
-  await selectTabByIndex(4, 'Drift');
-  await page.screenshot({ path: path.join(OUT_DIR, 'screenshot_drift_1440px.png') });
-
-  // 6. Methodology View
-  await selectTabByIndex(5, 'Data and methodology');
-  await page.screenshot({ path: path.join(OUT_DIR, 'screenshot_methodology_1440px.png') });
-
   await browser.close();
-  console.log('[OK] All six screenshots captured at 1440px successfully in:', OUT_DIR);
+  console.log('[OK] All primary dashboard screenshots captured at 1440px successfully in:', OUT_DIR);
 }
 
 capture().catch(err => {
   console.error('[!] Capture failed:', err);
   process.exit(1);
 });
+

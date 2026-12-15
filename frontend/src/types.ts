@@ -76,9 +76,44 @@ export interface AnalyzeRequest {
   smart_199_raw?: number;
 }
 
+export interface BrandStat {
+  brand: string;
+  total_drives: number;
+  critical_drives: number;
+  avg_risk_pct: number;
+}
+
+export interface FleetStatsResponse {
+  as_of_date: string;
+  total_drives: number;
+  critical_drives: number;
+  warning_drives: number;
+  healthy_drives: number;
+  threshold: number;
+  brands: BrandStat[];
+}
+
+export interface PresetDrive {
+  id: string;
+  label: string;
+  description: string;
+  serial: string;
+  model: string;
+  capacity_bytes: number;
+  smart_5_raw: number;
+  smart_9_raw: number;
+  smart_187_raw?: number | null;
+  smart_188_raw?: number | null;
+  smart_194_raw: number;
+  smart_197_raw: number;
+  expected_status: string;
+}
+
 export interface AnalyzeResponse {
   risk: number;
   status: 'high' | 'elevated' | 'normal';
+  survival_window_days?: [number, number] | null;
+  confidence?: number | null;
   main_signal: string;
   recommended_action: string;
   attributions: FeatureAttribution[];
@@ -130,6 +165,8 @@ export interface ModelMetricsResponse {
     optimal_threshold: number;
     total_cost: number;
   }>;
+  lead_time_median_days?: number;
+  detection_rate_pct?: number;
 }
 
 export interface DriftDistribution {

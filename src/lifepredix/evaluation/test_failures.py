@@ -21,3 +21,4 @@ failures_df = con.execute("""
 
 print(f"Found {len(failures_df)} distinct drives with failure=1 in test bucket 9 in Q1 2026.")
 print(failures_df.head(10))
+

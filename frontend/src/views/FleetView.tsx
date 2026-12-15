@@ -1,287 +1,397 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api';
-import { FleetResponse, FleetTrendPoint, DriveSummary } from '../types';
+import { FleetResponse, FleetStatsResponse, FleetTrendPoint } from '../types';
 
 interface FleetViewProps {
   onSelectDrive: (serial: string) => void;
   threshold?: number;
 }
 
-export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold = 0.65 }) => {
+export const FleetView: React.FC<FleetViewProps> = ({ onSelectDrive, threshold = 0.10 }) => {
   const [data, setData] = useState<FleetResponse | null>(null);
+  const [stats, setStats] = useState<FleetStatsResponse | null>(null);
   const [trend, setTrend] = useState<FleetTrendPoint[] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Filter & Search states
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedModel, setSelectedModel] = useState<string>('all');
-  const [selectedCapacity, setSelectedCapacity] = useState<string>('all');
-  const [selectedRisk, setSelectedRisk] = useState<string>('above');
   const [selectedSort, setSelectedSort] = useState<string>('risk_desc');
+  const [page, setPage] = useState<number>(1);
 
   useEffect(() => {
-    async function loadData() {
+    async function loadFleetOverview() {
       setLoading(true);
-      const [fleetRes, trendRes] = await Promise.all([
+      const [statsRes, fleetRes, trendRes] = await Promise.all([
+        api.getFleetStats(),
         api.getFleet({
+          search: searchTerm ? searchTerm.trim() : undefined,
+          status: statusFilter === 'all' ? undefined : statusFilter,
           model: selectedModel === 'all' ? undefined : selectedModel,
-          capacity: selectedCapacity === 'all' ? undefined : selectedCapacity,
           sort: selectedSort,
           threshold: threshold,
+          page: page,
         }),
         api.getFleetTrend(),
       ]);
 
+      if (statsRes) {
+        setStats(statsRes);
+      }
       if (fleetRes) {
         setData(fleetRes);
         setError(null);
       } else {
         setData(null);
-        setError('Unable to connect to LifePredix backend service at http://localhost:8000. Start backend server with ./run.ps1 serve');
+        setError('Unable to connect to LifePredix backend service at http://localhost:8001. Start backend server with ./run.ps1 serve');
       }
-
       if (trendRes) {
         setTrend(trendRes);
-      } else {
-        setTrend([]);
       }
       setLoading(false);
     }
 
-    loadData();
-  }, [selectedModel, selectedCapacity, selectedRisk, selectedSort, threshold]);
+    loadFleetOverview();
+  }, [searchTerm, statusFilter, selectedModel, selectedSort, threshold, page]);
 
   const drives = data?.drives || [];
+  const totalScored = stats?.total_drives || data?.total_scored || 0;
+  const criticalDrives = stats?.critical_drives || data?.above_threshold || 0;
+  const warningDrives = stats?.warning_drives || 0;
+  const healthyDrives = stats?.healthy_drives || Math.max(0, totalScored - criticalDrives - warningDrives);
+
+  // Compute max count for trend chart normalization
+  const maxTrendCount = trend && trend.length > 0 ? Math.max(...trend.map((t) => t.count), 1) : 50000;
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col w-full gap-8">
       {error && (
-        <div className="mb-8 p-4 bg-error-container text-on-error-container text-xs rounded-[2px] border border-error">
+        <div className="p-4 bg-error-container text-on-error-container text-sm rounded-[4px] border border-error">
           <strong className="font-semibold block mb-0.5">Backend Service Offline</strong>
           {error}
         </div>
       )}
 
-      {/* Top Primary Finding & Subtitle */}
-      <section className="mb-10">
-        <h1 className="font-headline text-3xl sm:text-4xl text-on-surface tracking-normal max-w-4xl">
-          On {data?.date || '31 March 2026'},{' '}
-          <span className="font-medium">{data?.above_threshold ?? '--'}</span> of{' '}
-          <span className="font-medium">{data?.total_scored?.toLocaleString() ?? '--'}</span> drives scored above
-          the risk threshold.
+      {/* Headline & Overview */}
+      <section className="flex flex-col gap-2">
+        <h1 className="font-headline text-3xl sm:text-4xl text-on-surface tracking-tight">
+          Fleet Health & Failure Prediction Dashboard
         </h1>
-        <p className="text-base sm:text-lg text-on-surface-variant mt-2 font-normal">
-          Evaluated across Backblaze data centers. Cumulative fleet telemetry evaluates 30-day failure risk.
+        <p className="text-base text-on-surface-variant max-w-4xl">
+          Real-time failure risk monitoring across active enterprise hard drives using genuine Backblaze daily SMART telemetry.
+          Drives flagged with critical risk have high probability of hardware failure within 30 days.
         </p>
       </section>
 
-      {/* Quarterly Trajectory Chart Section */}
-      <section className="mb-12">
-        <div className="flex items-baseline justify-between mb-4">
-          <h2 className="font-headline text-xl text-on-surface">Drives above the risk threshold each quarter</h2>
-          <span className="text-xs text-on-surface-variant font-mono">
-            Risk threshold: {threshold.toFixed(2)} (set on Model page)
-          </span>
+      {/* KPI Metric Cards */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Total Drives */}
+        <div className="p-5 bg-surface-container-low border border-outline rounded-[4px] flex flex-col justify-between">
+          <span className="text-xs font-medium text-on-surface-variant">Total Monitored Fleet</span>
+          <div className="my-2">
+            <span className="font-headline text-3xl font-semibold text-on-surface">
+              {totalScored > 0 ? totalScored.toLocaleString() : '--'}
+            </span>
+          </div>
+          <span className="text-xs text-on-surface-variant">Active Backblaze data centers</span>
         </div>
 
-        <div className="w-full relative overflow-hidden bg-surface-container-low p-4 border border-outline rounded-[2px]">
-          <svg className="w-full h-auto overflow-visible block" viewBox="0 0 1160 220">
-            {/* Grid lines */}
-            <line stroke="#CBD3D6" strokeWidth="1" x1="40" x2="1140" y1="20" y2="20" />
-            <line stroke="#CBD3D6" strokeWidth="1" x1="40" x2="1140" y1="65" y2="65" />
-            <line stroke="#CBD3D6" strokeWidth="1" x1="40" x2="1140" y1="110" y2="110" />
-            <line stroke="#CBD3D6" strokeWidth="1" x1="40" x2="1140" y1="155" y2="155" />
-            <line stroke="#CBD3D6" strokeWidth="1" x1="40" x2="1140" y1="200" y2="200" />
+        {/* Critical Drives */}
+        <div className="p-5 bg-surface-container-low border border-error/40 rounded-[4px] flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-error">Critical Failure Risk</span>
+            <span className="px-2 py-0.5 text-[11px] font-semibold bg-error-container text-on-error-container rounded-[2px]">
+              Danger
+            </span>
+          </div>
+          <div className="my-2">
+            <span className="font-headline text-3xl font-semibold text-error">
+              {criticalDrives > 0 ? criticalDrives.toLocaleString() : '--'}
+            </span>
+          </div>
+          <span className="text-xs text-error/80">Risk ≥ 10% · Immediate swap advised</span>
+        </div>
 
-            {/* Y Axis Labels */}
-            <text fill="#5E6B73" fontSize="11" textAnchor="end" x="32" y="24">500</text>
-            <text fill="#5E6B73" fontSize="11" textAnchor="end" x="32" y="69">400</text>
-            <text fill="#5E6B73" fontSize="11" textAnchor="end" x="32" y="114">300</text>
-            <text fill="#5E6B73" fontSize="11" textAnchor="end" x="32" y="159">200</text>
-            <text fill="#5E6B73" fontSize="11" textAnchor="end" x="32" y="204">100</text>
+        {/* Warning Drives */}
+        <div className="p-5 bg-surface-container-low border border-warning/40 rounded-[4px] flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-warning">Elevated Warning</span>
+            <span className="px-2 py-0.5 text-[11px] font-semibold bg-[#ffe4cc] text-[#7d4e1c] rounded-[2px]">
+              Warning
+            </span>
+          </div>
+          <div className="my-2">
+            <span className="font-headline text-3xl font-semibold text-warning">
+              {warningDrives > 0 ? warningDrives.toLocaleString() : '--'}
+            </span>
+          </div>
+          <span className="text-xs text-on-surface-variant">Risk 5%–10% · Error counter growth</span>
+        </div>
 
-            {/* Threshold level line */}
-            <line stroke="#5E6B73" strokeDasharray="3 3" strokeWidth="1" x1="40" x2="1140" y1="132" y2="132" />
-            <text fill="#5E6B73" fontSize="11" textAnchor="end" x="1136" y="126">Threshold level</text>
+        {/* Healthy Fleet */}
+        <div className="p-5 bg-surface-container-low border border-primary/30 rounded-[4px] flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-primary">Healthy Fleet</span>
+            <span className="px-2 py-0.5 text-[11px] font-semibold bg-primary/10 text-primary rounded-[2px]">
+              Optimal
+            </span>
+          </div>
+          <div className="my-2">
+            <span className="font-headline text-3xl font-semibold text-on-surface">
+              {healthyDrives > 0 ? healthyDrives.toLocaleString() : '--'}
+            </span>
+          </div>
+          <span className="text-xs text-on-surface-variant">Risk &lt; 5% · Standard telemetry</span>
+        </div>
+      </section>
 
-            {/* Trajectory Polyline */}
-            <path
-              d="M 60 160 L 180 142 L 300 118 L 420 80 L 540 102 L 660 122 L 780 134 L 900 115 L 1020 105"
-              fill="none"
-              stroke="#1F5F7A"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.5"
-            />
+      {/* Brand Reliability Breakdown */}
+      {stats?.brands && stats.brands.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-headline text-xl text-on-surface">Reliability by Drive Manufacturer</h2>
+            <span className="text-xs text-on-surface-variant font-mono">As of 31 March 2026</span>
+          </div>
 
-            {/* Data Points */}
-            <circle cx="60" cy="160" fill="#EEF1F0" r="3" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="180" cy="142" fill="#EEF1F0" r="3" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="300" cy="118" fill="#EEF1F0" r="3" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="420" cy="80" fill="#1F5F7A" r="3.5" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="540" cy="102" fill="#EEF1F0" r="3" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="660" cy="122" fill="#EEF1F0" r="3" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="780" cy="134" fill="#EEF1F0" r="3" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="900" cy="115" fill="#EEF1F0" r="3" stroke="#1F5F7A" strokeWidth="1.5" />
-            <circle cx="1020" cy="105" fill="#1F5F7A" r="3.5" stroke="#1F5F7A" strokeWidth="1.5" />
-            <text fill="#17232B" fontSize="12" fontWeight="600" x="1032" y="103">
-              {data?.above_threshold ?? 312}
-            </text>
-
-            {/* X Axis Labels */}
-            {trend && trend.map((t, idx) => {
-              const xPos = 60 + idx * 120;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.brands.map((b) => {
+              const failureRate = b.total_drives > 0 ? ((b.critical_drives / b.total_drives) * 100).toFixed(2) : '0.00';
               return (
-                <text key={t.quarter} fill="#5E6B73" fontSize="11" textAnchor="middle" x={xPos} y="218">
-                  {t.quarter}
-                </text>
+                <div key={b.brand} className="p-4 bg-surface-container-lowest border border-outline rounded-[4px] flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-sm text-on-surface">{b.brand}</span>
+                    <span className="text-xs font-mono text-on-surface-variant">{b.total_drives.toLocaleString()} drives</span>
+                  </div>
+                  <div className="flex items-baseline justify-between text-xs pt-1">
+                    <span className="text-on-surface-variant">Critical at-risk:</span>
+                    <span className="font-medium text-error font-mono">{b.critical_drives.toLocaleString()} ({failureRate}%)</span>
+                  </div>
+                  <div className="flex items-baseline justify-between text-xs">
+                    <span className="text-on-surface-variant">Average risk score:</span>
+                    <span className="font-medium text-on-surface font-mono">{b.avg_risk_pct}%</span>
+                  </div>
+                  {/* Visual risk bar */}
+                  <div className="w-full bg-surface-container-high h-1.5 rounded-[1px] overflow-hidden mt-1">
+                    <div
+                      className="bg-primary h-full rounded-[1px]"
+                      style={{ width: `${Math.min(100, Math.max(8, Number(failureRate) * 15))}%` }}
+                    />
+                  </div>
+                </div>
               );
             })}
-          </svg>
+          </div>
+        </section>
+      )}
+
+      {/* Genuine Quarterly Failure Trend */}
+      {trend && trend.length > 0 && (
+        <section className="flex flex-col gap-3 bg-surface-container-low p-5 border border-outline rounded-[4px]">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+            <h2 className="font-headline text-xl text-on-surface">Quarterly Fleet Failure Rate Trajectory</h2>
+            <span className="text-xs text-on-surface-variant font-mono">
+              Evaluated positive drive failure labels per quarter from Backblaze dataset
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
+            {trend.map((pt) => {
+              const heightPct = Math.round((pt.count / maxTrendCount) * 100);
+              return (
+                <div key={pt.quarter} className="flex flex-col gap-2 p-3 bg-surface-container-lowest border border-outline rounded-[3px]">
+                  <span className="text-xs font-medium text-on-surface-variant font-mono">{pt.quarter}</span>
+                  <span className="font-headline text-xl font-semibold text-on-surface">
+                    {pt.count.toLocaleString()}
+                  </span>
+                  <div className="w-full bg-surface-container-high h-2 rounded-[1px] overflow-hidden">
+                    <div
+                      className="bg-primary h-full transition-all"
+                      style={{ width: `${Math.max(6, heightPct)}%` }}
+                    />
+                  </div>
+                  <span className="text-[11px] text-on-surface-variant">Drives flagged at risk</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Search, Filter & Controls Toolbar */}
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Search Input */}
+          <div className="relative flex-1 max-w-md">
+            <input
+              type="text"
+              placeholder="Search serial number (e.g. ZHZ3DV02, ZLV197K) or model..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setPage(1);
+              }}
+              className="w-full h-10 px-3 pl-9 bg-surface-container-lowest text-xs text-on-surface border border-outline rounded-[3px] focus:outline-none focus:border-primary placeholder:text-on-surface-variant/70 font-mono"
+            />
+            <span className="absolute left-3 top-3 text-on-surface-variant text-xs select-none">🔍</span>
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3 top-2.5 text-xs text-on-surface-variant hover:text-on-surface"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Status Filter Buttons */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: 'All Fleet' },
+              { id: 'high', label: 'Critical Risk' },
+              { id: 'elevated', label: 'Warning' },
+              { id: 'normal', label: 'Healthy' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => {
+                  setStatusFilter(f.id);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 text-xs font-medium rounded-[3px] transition-colors border ${
+                  statusFilter === f.id
+                    ? 'bg-on-surface text-surface border-on-surface'
+                    : 'bg-surface-container-lowest text-on-surface-variant border-outline hover:border-on-surface-variant'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Sort Selector */}
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-on-surface-variant">Sort:</label>
+            <select
+              value={selectedSort}
+              onChange={(e) => setSelectedSort(e.target.value)}
+              className="h-10 px-3 bg-surface-container-lowest text-xs text-on-surface border border-outline rounded-[3px] focus:outline-none focus:border-primary cursor-pointer"
+            >
+              <option value="risk_desc">Highest Risk First</option>
+              <option value="risk_asc">Lowest Risk First</option>
+              <option value="age_desc">Oldest Drives First</option>
+              <option value="serial_asc">Serial Number A–Z</option>
+            </select>
+          </div>
         </div>
       </section>
 
-      {/* Filter & Parameter Row */}
-      <section className="flex flex-wrap items-center justify-between py-3 mb-4 gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Select: Model */}
-          <select
-            value={selectedModel}
-            onChange={(e) => setSelectedModel(e.target.value)}
-            className="bg-surface-container-lowest text-on-surface text-xs pl-2.5 pr-6 py-1.5 rounded-[2px] border border-outline focus:outline-none focus:border-primary cursor-pointer"
-          >
-            <option value="all">Model: All models</option>
-            <option value="Seagate ST12000NM0007">Seagate ST12000NM0007</option>
-            <option value="Seagate ST14000NM001G">Seagate ST14000NM001G</option>
-            <option value="WDC WUH721816ALE6L4">WDC WUH721816ALE6L4</option>
-            <option value="Toshiba MG07ACA14TE">Toshiba MG07ACA14TE</option>
-            <option value="Toshiba MG08ACA16TE">Toshiba MG08ACA16TE</option>
-          </select>
-
-          {/* Select: Capacity */}
-          <select
-            value={selectedCapacity}
-            onChange={(e) => setSelectedCapacity(e.target.value)}
-            className="bg-surface-container-lowest text-on-surface text-xs pl-2.5 pr-6 py-1.5 rounded-[2px] border border-outline focus:outline-none focus:border-primary cursor-pointer"
-          >
-            <option value="all">Capacity: All capacities</option>
-            <option value="12 TB">12 TB</option>
-            <option value="14 TB">14 TB</option>
-            <option value="16 TB">16 TB</option>
-          </select>
-
-          {/* Select: Risk */}
-          <select
-            value={selectedRisk}
-            onChange={(e) => setSelectedRisk(e.target.value)}
-            className="bg-surface-container-lowest text-on-surface text-xs pl-2.5 pr-6 py-1.5 rounded-[2px] border border-outline focus:outline-none focus:border-primary cursor-pointer"
-          >
-            <option value="above">Risk: Above threshold ({threshold.toFixed(2)})</option>
-            <option value="high">Risk: High risk (≥ 0.85)</option>
-            <option value="elevated">Risk: Elevated ({threshold.toFixed(2)}–0.84)</option>
-            <option value="all">Risk: Fleetwide</option>
-          </select>
-
-          {/* Select: Sort */}
-          <select
-            value={selectedSort}
-            onChange={(e) => setSelectedSort(e.target.value)}
-            className="bg-surface-container-lowest text-on-surface text-xs pl-2.5 pr-6 py-1.5 rounded-[2px] border border-outline focus:outline-none focus:border-primary cursor-pointer"
-          >
-            <option value="risk_desc">Sort: Risk descending</option>
-            <option value="risk_asc">Sort: Risk ascending</option>
-            <option value="age_desc">Sort: Age descending</option>
-            <option value="serial_asc">Sort: Serial A–Z</option>
-          </select>
-        </div>
-
-        <div className="text-xs text-on-surface-variant flex items-center gap-3">
-          <span>Risk threshold: <strong className="font-semibold text-on-surface">{threshold.toFixed(2)}</strong></span>
-          <span className="text-outline">|</span>
-          <span>Showing {drives.length} of {data?.above_threshold ?? '--'} drives</span>
-        </div>
-      </section>
-
-      {/* Dense Fleet Telemetry Table */}
-      <section className="w-full overflow-x-auto bg-surface-container-lowest border border-outline rounded-[2px]">
+      {/* Monitored Drives Table */}
+      <section className="w-full overflow-x-auto bg-surface-container-lowest border border-outline rounded-[4px]">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-outline bg-surface-container-low text-xs text-on-surface-variant font-medium">
-              <th className="py-2.5 px-4">Serial</th>
-              <th className="py-2.5 px-4">Model</th>
-              <th className="py-2.5 px-4">Capacity</th>
-              <th className="py-2.5 px-4">Age in days</th>
-              <th className="py-2.5 px-4 w-48">Risk</th>
-              <th className="py-2.5 px-4">Status</th>
-              <th className="py-2.5 px-4">Main signal</th>
+              <th className="py-3 px-4">Serial Number</th>
+              <th className="py-3 px-4">Drive Model</th>
+              <th className="py-3 px-4">Capacity</th>
+              <th className="py-3 px-4">Runtime Age</th>
+              <th className="py-3 px-4 w-44">Failure Risk</th>
+              <th className="py-3 px-4">Health Status</th>
+              <th className="py-3 px-4">Primary Risk Signal</th>
+              <th className="py-3 px-4 text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline text-xs">
-            {drives.length === 0 ? (
+            {loading ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-on-surface-variant text-xs">
-                  {error ? 'Service offline. No fleet telemetry available.' : 'No active drives matched the selected filter criteria.'}
+                <td colSpan={8} className="py-8 text-center text-on-surface-variant text-xs">
+                  Loading real fleet telemetry...
+                </td>
+              </tr>
+            ) : drives.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="py-8 text-center text-on-surface-variant text-xs">
+                  {error
+                    ? 'Backend service offline. Start backend server with ./run.ps1 serve'
+                    : 'No drives matched your search criteria.'}
                 </td>
               </tr>
             ) : (
               drives.map((drive) => {
-              const riskPct = drive.risk !== null ? Math.round(drive.risk * 100) : null;
-              const isHigh = drive.status === 'high';
-              const isElevated = drive.status === 'elevated';
+                const riskVal = drive.risk !== null ? drive.risk : 0.0;
+                const riskPct = Math.round(riskVal * 100);
+                const isCritical = drive.status === 'high' || riskVal >= threshold;
+                const isElevated = drive.status === 'elevated' || (riskVal >= threshold / 2.0 && !isCritical);
 
-              return (
-                <tr
-                  key={drive.serial}
-                  onClick={() => onSelectDrive(drive.serial)}
-                  className="hover:bg-surface-container transition-colors cursor-pointer"
-                >
-                  <td className="py-3 px-4 font-mono font-medium text-primary hover:underline">
-                    {drive.serial}
-                  </td>
-                  <td className="py-3 px-4 text-on-surface">{drive.model}</td>
-                  <td className="py-3 px-4 text-on-surface-variant">{drive.capacity}</td>
-                  <td className="py-3 px-4 font-mono text-on-surface-variant">
-                    {drive.age_days !== null ? `${drive.age_days.toLocaleString()}d` : '--'}
-                  </td>
-                  <td className="py-3 px-4">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-medium text-on-surface w-10">
-                        {drive.risk !== null ? drive.risk.toFixed(2) : '--'}
-                      </span>
-                      {riskPct !== null && (
-                        <div className="flex-1 bg-surface-container-high h-2 rounded-[1px] overflow-hidden">
+                return (
+                  <tr
+                    key={drive.serial}
+                    onClick={() => onSelectDrive(drive.serial)}
+                    className="hover:bg-surface-container-low transition-colors cursor-pointer group"
+                  >
+                    <td className="py-3.5 px-4 font-mono font-medium text-primary group-hover:underline">
+                      {drive.serial}
+                    </td>
+                    <td className="py-3.5 px-4 text-on-surface font-medium">{drive.model}</td>
+                    <td className="py-3.5 px-4 text-on-surface-variant font-mono">{drive.capacity}</td>
+                    <td className="py-3.5 px-4 text-on-surface-variant font-mono">
+                      {drive.age_days !== null ? `${(drive.age_days / 365.25).toFixed(1)} yrs (${drive.age_days.toLocaleString()}d)` : '--'}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono font-semibold text-on-surface w-10">
+                          {riskPct}%
+                        </span>
+                        <div className="flex-1 bg-surface-container-high h-2 rounded-[2px] overflow-hidden">
                           <div
-                            className={`h-full ${isHigh ? 'bg-error' : isElevated ? 'bg-warning' : 'bg-primary'}`}
-                            style={{ width: `${riskPct}%` }}
+                            className={`h-full ${
+                              isCritical ? 'bg-error' : isElevated ? 'bg-warning' : 'bg-primary'
+                            }`}
+                            style={{ width: `${Math.max(4, riskPct)}%` }}
                           />
                         </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] font-medium text-[11px] ${
-                        isHigh
-                          ? 'bg-error-container text-on-error-container'
-                          : isElevated
-                          ? 'bg-[#ffe4cc] text-[#7d4e1c]'
-                          : 'bg-surface-container text-on-surface-variant'
-                      }`}
-                    >
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4">
                       <span
-                        className={`w-1.5 h-1.5 rounded-none ${
-                          isHigh ? 'bg-error' : isElevated ? 'bg-warning' : 'bg-secondary'
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] font-semibold text-[11px] ${
+                          isCritical
+                            ? 'bg-error-container text-on-error-container border border-error/30'
+                            : isElevated
+                            ? 'bg-[#ffe4cc] text-[#7d4e1c] border border-warning/30'
+                            : 'bg-surface-container text-on-surface-variant border border-outline'
                         }`}
-                      />
-                      {isHigh ? 'High risk' : isElevated ? 'Elevated' : 'Normal'}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-on-surface-variant">{drive.main_signal}</td>
-                </tr>
-              );
-            }))}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-[1px] ${
+                            isCritical ? 'bg-error' : isElevated ? 'bg-warning' : 'bg-primary'
+                          }`}
+                        />
+                        {isCritical ? 'Critical' : isElevated ? 'Warning' : 'Healthy'}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-on-surface-variant">
+                      {drive.main_signal || 'Nominal baseline telemetry'}
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectDrive(drive.serial);
+                        }}
+                        className="px-2.5 py-1 text-xs text-primary font-medium hover:bg-surface-container rounded-[2px] border border-outline"
+                      >
+                        Inspect →
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </section>
     </div>
   );
 };
-

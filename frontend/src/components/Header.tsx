@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type TabId = 'fleet' | 'drive' | 'analyze' | 'model' | 'drift' | 'data-and-methodology';
+export type TabId = 'fleet' | 'analyze' | 'drive' | 'model';
 
 interface HeaderProps {
   activeTab: TabId;
@@ -10,12 +10,10 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, asOfDate = '31 Mar 2026' }) => {
   const navItems: { id: TabId; label: string }[] = [
-    { id: 'fleet', label: 'Fleet' },
-    { id: 'drive', label: 'Drive' },
-    { id: 'analyze', label: 'Analyze' },
-    { id: 'model', label: 'Model' },
-    { id: 'drift', label: 'Drift' },
-    { id: 'data-and-methodology', label: 'Data and methodology' },
+    { id: 'fleet', label: 'Fleet Overview' },
+    { id: 'analyze', label: 'Predict Drive Life' },
+    { id: 'drive', label: 'Drive Telemetry' },
+    { id: 'model', label: 'Model Insights' },
   ];
 
   return (

@@ -126,6 +126,31 @@ def test_api_model_metrics_endpoint(client):
     assert "fp" in data["confusion_matrix"]
 
 
+def test_api_fleet_stats_endpoint(client):
+    """Verify /api/fleet/stats returns genuine aggregate counts and brand breakdown."""
+    response = client.get("/api/fleet/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_drives"] > 0
+    assert "critical_drives" in data
+    assert "warning_drives" in data
+    assert "healthy_drives" in data
+    assert isinstance(data["brands"], list)
+    assert len(data["brands"]) >= 3
+
+
+def test_api_analyze_presets_endpoint(client):
+    """Verify /api/analyze/presets returns authentic Backblaze presets."""
+    response = client.get("/api/analyze/presets")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data, list)
+    assert len(data) == 3
+    assert data[0]["id"] == "healthy"
+    assert data[2]["id"] == "critical"
+    assert data[2]["serial"] == "ZHZ3DV02"
+
+
 def test_api_drift_endpoint(client):
     """Verify /api/drift returns PSI metrics across tracked variables."""
     response = client.get("/api/drift?period_a=Q4%202025&period_b=Q1%202026")
