@@ -4,6 +4,13 @@ LifePredix predicts which hard drives in an enterprise data-center fleet are lik
 
 Built for storage reliability engineers, LifePredix uses **strictly real data**: daily SMART telemetry from the public [Backblaze Drive Stats](https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data) dataset. There is zero synthetic data, zero mock numbers, and zero seeded alerts. Any metric not yet computed returns `null` and renders as `--`.
 
+
+## Project Showcase
+
+![](docs/1.png)
+![](docs/2.png)
+![](docs/3.png)
+![](docs/4.png)
 ---
 
 ## 1. Dataset Attribution & Credit
